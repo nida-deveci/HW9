@@ -1,0 +1,58 @@
+using System;
+using System.Globalization;
+using System.Text;
+
+class Loan
+{
+    public string Title { get; set; } = "";
+    public string Member { get; set; } = "";
+    public DateTime LoanDate { get; set; }
+    public DateTime DueDate => LoanDate.AddDays(14);
+}
+
+class Program
+{
+    static void Main()
+    {
+        Loan loan = new Loan();
+        loan.LoanDate = DateTime.Today;
+
+        Console.Write("Member name: ");
+        loan.Member = (Console.ReadLine() ?? "").Trim();
+
+        Console.Write("Book title: ");
+        loan.Title = (Console.ReadLine() ?? "").Trim();
+
+        Console.Write("Book code: ");
+        string code = (Console.ReadLine() ?? "").Trim();
+        if (!code.StartsWith("LIB-") || code.Split('-').Length != 3)
+        {
+            Console.WriteLine("Invalid book code.");
+            return;
+        }
+
+        Console.Write("Return date (dd.MM.yyyy): ");
+        if (!DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy", CultureInfo.InvariantCulture,
+                                    DateTimeStyles.None, out DateTime returnDate))
+        {
+            Console.WriteLine("Invalid date.");
+            return;
+        }
+
+        int lateDays = (returnDate - loan.DueDate).Days;
+        if (lateDays < 0) lateDays = 0;
+        int fee = lateDays * 5;
+
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("----- RECEIPT -----");
+        sb.AppendLine($"Member: {loan.Member}");
+        sb.AppendLine($"Book: {loan.Title}");
+        sb.AppendLine($"Code: {code}");
+        sb.AppendLine($"Loan date: {loan.LoanDate:dd.MM.yyyy}");
+        sb.AppendLine($"Due date: {loan.DueDate:dd.MM.yyyy}");
+        sb.AppendLine($"Return date: {returnDate:dd.MM.yyyy}");
+        sb.AppendLine($"Late days: {lateDays}");
+        sb.AppendLine($"Late fee: {fee} TL");
+        Console.WriteLine(sb.ToString());
+    }
+}
